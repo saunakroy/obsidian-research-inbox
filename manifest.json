@@ -1,9 +1,9 @@
 {
-  "id": "obsidian-research-inbox",
+  "id": "research-inbox",
   "name": "Research Inbox",
   "version": "0.1.0",
-  "minAppVersion": "1.5.0",
+  "minAppVersion": "1.14.5",
   "description": "Capture, organize, prioritize, and review academic and technical research.",
   "author": "Saunak Roy",
-  "isDesktopOnly": false
+  "isDesktopOnly": true
 }

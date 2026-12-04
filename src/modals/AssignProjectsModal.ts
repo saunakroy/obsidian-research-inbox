@@ -22,6 +22,7 @@ export class AssignProjectsModal extends Modal {
 			if (this.projects.matches(this.resource, project.id)) this.selected.add(project.id);
 			new Setting(this.contentEl).setName(project.title).setDesc(`${project.status === 'archived' ? 'Archived · ' : ''}${project.file.path}`)
 				.addToggle((toggle) => {
+					toggle.toggleEl.setAttribute('aria-label', `${project.title} (${project.file.path})`);
 					this.controls.push(toggle);
 					toggle.setValue(this.selected.has(project.id)).onChange((value) => {
 						if (value) this.selected.add(project.id); else this.selected.delete(project.id);

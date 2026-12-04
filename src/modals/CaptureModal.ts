@@ -21,6 +21,7 @@ export class CaptureModal extends Modal {
 		new Setting(this.contentEl).setName('Paper URL or identifier')
 			.setDesc('Accepts arXiv abstract, PDF, and HTML links, or an identifier.')
 			.addText((input) => {
+				input.inputEl.setAttribute('aria-label', 'Paper URL or identifier');
 				this.inputControl = input;
 				input.setPlaceholder('1706.03762').onChange((value) => {
 					this.input = value;
@@ -88,13 +89,17 @@ export class CaptureModal extends Modal {
 
 	private showPreview(draft: CaptureDraft): void {
 		new Setting(this.previewEl).setName('Title').addText((input) => {
+			input.inputEl.setAttribute('aria-label', 'Title');
 			input.setValue(draft.paper.title).onChange((value) => { draft.paper.title = value; });
 		});
 		this.previewEl.createEl('p', { text: draft.paper.authors.join(', ') || 'Authors unavailable', cls: 'research-inbox-muted' });
 		if (draft.paper.published) this.previewEl.createEl('p', { text: `Published ${draft.paper.published}`, cls: 'research-inbox-muted' });
 		this.previewEl.createEl('p', { text: draft.paper.abstract || 'Abstract unavailable', cls: 'research-inbox-abstract' });
 		new Setting(this.previewEl).setName('Capture note').setDesc('Optional; stored only in your Markdown note.')
-			.addTextArea((input) => input.setValue(this.whySaved).onChange((value) => { this.whySaved = value; }));
+			.addTextArea((input) => {
+				input.inputEl.setAttribute('aria-label', 'Capture note');
+				input.setValue(this.whySaved).onChange((value) => { this.whySaved = value; });
+			});
 		new Setting(this.previewEl).addButton((button) => button.setButtonText('Save to inbox').setCta().onClick(async () => {
 			if (this.busy) return;
 			this.setBusy(true);

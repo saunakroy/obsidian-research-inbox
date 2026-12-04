@@ -6,7 +6,7 @@ An Obsidian plugin for organizing academic and technical research.
 
 Research Inbox has a compact right sidebar and a main Research workspace. Capture arXiv papers, save them as ordinary Markdown notes, and open those notes from the Inbox. Inbox triage, a Reading queue, reading reviews, projects, and Library search are available. Projects connect research questions, existing notes, and resources. Local, explainable relevance ranking now helps prioritize unread resources. AI is not implemented.
 
-A local `0.1.0` package is available through `npm run package`. It is not published or listed in the community directory. See [installation and release steps](docs/RELEASE.md) and the [QA record](docs/QA.md). Community submission is blocked by the development plugin ID, and a native Force Reload observation remains under investigation.
+A local `0.1.0` package is available through `npm run package`. It is not published or listed in the community directory. See [installation and release steps](docs/RELEASE.md) and the [QA record](docs/QA.md). The release candidate uses plugin ID `research-inbox` and targets **desktop Obsidian 1.14.5 or newer**. Native macOS checks passed for restart/reload, live metadata success/error handling, keyboard forms, and accessible names. Mobile is excluded from the first release. Windows/Linux, controlled offline/slow transport, full screen-reader testing, and third-party themes remain unverified.
 
 Commands:
 
@@ -150,9 +150,9 @@ npm test
 npm run package
 ```
 
-For continuous rebuilding, use `npm run dev`. Build output is `main.js` in this directory and is ignored by Git. This repository already lives at `<Development Vault>/.obsidian/plugins/obsidian-research-inbox`, so no copying is necessary. Obsidian loads `main.js`, `manifest.json`, and `styles.css` from here.
+For continuous rebuilding, use `npm run dev`. Build output is `main.js` in this directory and is ignored by Git. For direct development inside a vault, the checkout folder must be `<Development Vault>/.obsidian/plugins/research-inbox` to match the manifest ID. Otherwise copy the three packaged assets into that folder. Obsidian loads `main.js`, `manifest.json`, and `styles.css` from there. See the migration steps in [RELEASE.md](docs/RELEASE.md) if you used the old development ID.
 
-The test runner uses the existing esbuild dependency and Node's test runner. Tests mock the Obsidian host and write only to an in-memory vault. No test sends network requests or creates files in your real vault. Coverage includes input normalization, path validation, metadata serialization inputs, duplicate writes, collisions, write failures, indexing, offline/partial metadata behavior, reading transitions, review conflicts, project creation/editing/link validation, assignments and renames, Library filtering, deterministic ranking/explanations, feedback boundaries, asynchronous cache invalidation/unload, and scoped metadata updates. Actual Atom parsing in the browser, Obsidian's YAML serializer and frontmatter updates, HTTP transport, and the live UI still require integration testing.
+The test runner uses the existing esbuild dependency and Node's test runner. Plugin tests mock the Obsidian host and use an in-memory vault; release-tool tests create and clean up isolated temporary folders. No test sends network requests or creates files in your real vault. Coverage includes input normalization, path validation, metadata serialization inputs, duplicate writes, collisions, write failures, indexing, offline/partial metadata behavior, reading transitions, review conflicts, project creation/editing/link validation, assignments and renames, Library filtering, deterministic ranking/explanations, feedback boundaries, asynchronous cache invalidation/unload, scoped metadata updates, serialized navigation, and saved workspace state. Actual Atom parsing in the browser, Obsidian's YAML serializer and frontmatter updates, HTTP transport, and the live UI still require integration testing.
 
 ## Test Milestone 6 in your development vault
 
@@ -167,7 +167,7 @@ The test runner uses the existing esbuild dependency and Node's test runner. Tes
 9. Switch sections and reload Obsidian. Workspace sort should restore, and the same unchanged inputs should produce the same ordering after local indexing finishes.
 10. Check narrow panes, keyboard focus (including the expandable explanation), light/dark themes, and developer-console errors. Native UI/metadata event behavior still needs these checks in Obsidian.
 
-Build, lint, and all 67 host-mocked tests pass. Automated tests use an in-memory vault. The separate [native QA record](docs/QA.md) distinguishes completed smoke checks from remaining release work.
+Build, lint, and all 85 tests pass (77 host-mocked plugin tests and eight release-tool tests). The [QA record](docs/QA.md) distinguishes completed checks from remaining release work. Follow the [final acceptance checklist](docs/FINAL_CHECKS.md) for the remaining native checks and release gates.
 
 ## Test Milestone 5 in your development vault
 
@@ -223,7 +223,7 @@ For console inspection use **Cmd+Option+I** (Mac) or **Ctrl+Shift+I** (Windows/L
 - `src/settings/SettingsTab.ts`: resource/project folder configuration and network disclosure.
 - `tests/`: host-mocked regression tests.
 
-No new runtime dependencies were added. The manifest still supports Obsidian 1.5.0; the settings tab uses the classic API, so it does not participate in newer settings-search APIs yet.
+No new runtime dependencies were added. The first-release manifest requires desktop Obsidian 1.14.5 or newer. The settings tab uses the classic API, so it does not participate in newer settings-search APIs yet.
 
 ## License
 

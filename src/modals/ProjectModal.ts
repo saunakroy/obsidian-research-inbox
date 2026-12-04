@@ -18,21 +18,26 @@ export class ProjectModal extends Modal {
 		this.titleEl.setText(this.project ? 'Edit project' : 'Create project');
 		this.contentEl.addClass('research-inbox-review');
 		new Setting(this.contentEl).setName('Title').addText((input) => {
+			input.inputEl.setAttribute('aria-label', 'Title');
 			this.controls.push(input); input.setValue(this.draft.title).onChange((value) => { this.draft.title = value; });
 		});
 		new Setting(this.contentEl).setName('Description').addTextArea((input) => {
+			input.inputEl.setAttribute('aria-label', 'Description');
 			this.controls.push(input); input.setValue(this.draft.description).onChange((value) => { this.draft.description = value; });
 		});
 		new Setting(this.contentEl).setName('Research questions').setDesc('One question per line. Include [[note name]] to link an existing note.')
 			.addTextArea((input) => {
+				input.inputEl.setAttribute('aria-label', 'Research questions');
 				this.controls.push(input); input.setValue(this.draft.questions.join('\n')).onChange((value) => { this.draft.questions = value.split('\n'); });
 			});
 		new Setting(this.contentEl).setName('Linked notes').setDesc('One existing Markdown note path or [[link]] per line.')
 			.addTextArea((input) => {
+				input.inputEl.setAttribute('aria-label', 'Linked notes');
 				this.controls.push(input); input.setValue(this.draft.linkedNotes.join('\n')).onChange((value) => { this.draft.linkedNotes = value.split('\n'); });
 			});
 		new Setting(this.contentEl).setName('Status').setDesc('Archiving a project retains its note and resource assignments.')
 			.addDropdown((input) => {
+				input.selectEl.setAttribute('aria-label', 'Status');
 				this.controls.push(input); input.addOptions({ active: 'Active', archived: 'Archived' }).setValue(this.draft.status)
 					.onChange((value) => { this.draft.status = value === 'archived' ? 'archived' : 'active'; });
 			});

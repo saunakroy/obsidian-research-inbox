@@ -14,9 +14,15 @@ export class ResearchSettingsTab extends PluginSettingTab {
 		new Setting(this.containerEl)
 			.setName('Resource folder')
 			.setDesc('New Markdown notes are saved here. Changing this folder does not move existing notes; they remain visible in the inbox.')
-			.addText((input) => input.setValue(folders.resourceFolder).onChange((value) => { folders.resourceFolder = value; }));
+			.addText((input) => {
+				input.inputEl.setAttribute('aria-label', 'Resource folder');
+				input.setValue(folders.resourceFolder).onChange((value) => { folders.resourceFolder = value; });
+			});
 		new Setting(this.containerEl).setName('Project folder').setDesc('New project notes are saved here. Existing project notes are not moved.')
-			.addText((input) => input.setValue(folders.projectFolder).onChange((value) => { folders.projectFolder = value; }));
+			.addText((input) => {
+				input.inputEl.setAttribute('aria-label', 'Project folder');
+				input.setValue(folders.projectFolder).onChange((value) => { folders.projectFolder = value; });
+			});
 		new Setting(this.containerEl).addButton((button) => button.setButtonText('Save folders').onClick(async () => {
 				try {
 					button.setDisabled(true);

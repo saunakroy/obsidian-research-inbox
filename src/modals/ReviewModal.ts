@@ -24,6 +24,7 @@ export class ReviewModal extends Modal {
 			cls: 'research-inbox-muted',
 		});
 		new Setting(this.contentEl).setName('Usefulness').addDropdown((input) => {
+			input.selectEl.setAttribute('aria-label', 'Usefulness');
 			this.controls.push(input);
 			input.addOptions(USEFULNESS).setValue(this.review.usefulness).onChange((value) => {
 				if (isUsefulness(value)) this.review.usefulness = value;
@@ -31,11 +32,13 @@ export class ReviewModal extends Modal {
 		});
 		new Setting(this.contentEl).setName('Key takeaways').setDesc('What did you learn?')
 			.addTextArea((input) => {
+				input.inputEl.setAttribute('aria-label', 'Key takeaways');
 				this.controls.push(input);
 				input.setValue(this.review.takeaways).onChange((value) => { this.review.takeaways = value; });
 			});
 		new Setting(this.contentEl).setName('Open questions').setDesc('What remains unanswered?')
 			.addTextArea((input) => {
+				input.inputEl.setAttribute('aria-label', 'Open questions');
 				this.controls.push(input);
 				input.setValue(this.review.questions).onChange((value) => { this.review.questions = value; });
 			});

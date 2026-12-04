@@ -35,8 +35,12 @@ void test('HTTP busy and failed responses produce actionable errors and release 
 void test('transport failures and unsupported XML fail without using a browser parser', async () => {
 	const timers = timerHarness();
 	try {
-		setRequestHandler(() => Promise.reject(new Error('Network offline')));
-		await assert.rejects(new ArxivClient().fetch('1706.03762'), /Network offline/);
+		for (const failure of [new Error('net::ERR_INTERNET_DISCONNECTED'), 'Connection failed']) {
+			// eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- Exercise non-Error third-party transport rejections.
+			setRequestHandler(() => Promise.reject(failure));
+			await assert.rejects(new ArxivClient().fetch('1706.03762'), /Could not connect to arXiv.*save without metadata/);
+			assert.equal(timers.cleared(), true);
+		}
 		setRequestHandler(() => Promise.resolve({ status: 200, text: '<!DOCTYPE feed><feed/>' }));
 		await assert.rejects(new ArxivClient().fetch('1706.03762'), /unsupported response/);
 	} finally { timers.restore(); }
@@ -69,7 +73,7 @@ void test('a timeout retains the connection lock until the underlying request se
 		await assert.rejects(client.fetch('2303.08774'), /still running/);
 		finish({ status: 503, text: '' }); await Promise.resolve(); await Promise.resolve();
 		setRequestHandler(() => Promise.reject(new Error('Second request')));
-		await assert.rejects(client.fetch('2303.08774'), /Second request/);
+		await assert.rejects(client.fetch('2303.08774'), /Could not connect to arXiv.*save without metadata/);
 		assert.equal(timers.cleared(), true);
 	} finally { timers.restore(); }
 });

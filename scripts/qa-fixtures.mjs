@@ -37,7 +37,7 @@ This temporary vault contains generated test data, not real papers. No developme
 
 - Library: 60 resources; initially 50 cards; Show more reveals all 60.
 - Each project: 30 resources. Each status: 12 resources.
-- Search \`QA fixture 001\`: one result. Clear search: 60 results.
+- Search \`2401.90001\`: one result. Clear search: 60 results.
 - Select QA Alpha + Read + Title: six results (004, 014, 024, 034, 044, 054).
 - Switch sections, close/reopen the vault: those filters and six results should return.
 - Rename Research Inbox/Projects/QA Alpha.md in Obsidian: stable project membership should remain.

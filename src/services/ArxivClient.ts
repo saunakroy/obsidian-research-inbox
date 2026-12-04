@@ -24,6 +24,8 @@ export class ArxivClient {
 					url: `https://export.arxiv.org/api/query?id_list=${encodeURIComponent(requestedId)}&max_results=1`,
 					headers: { Accept: 'application/atom+xml' },
 					throw: false,
+				}).catch(() => {
+					throw new Error('Could not connect to arXiv. Check your connection and try again, or save without metadata.');
 				});
 				if (response.status === 429 || response.status === 503) throw new Error('arXiv is busy. Try again later or save without metadata.');
 				if (response.status !== 200) throw new Error(`arXiv returned HTTP ${response.status}. Try again later or save without metadata.`);

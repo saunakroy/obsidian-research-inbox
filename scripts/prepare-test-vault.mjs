@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { createQaFixtures } from './qa-fixtures.mjs';
 
 const options = new Set(process.argv.slice(2));
@@ -12,6 +13,12 @@ if (!options.has('--baseline')) {
 	for (const name of ['main.js', 'manifest.json', 'styles.css']) assets.set(name, await readFile(`dist/${manifest.version}/${name}`));
 	const packaged = JSON.parse(assets.get('manifest.json').toString('utf8'));
 	if (packaged.id !== manifest.id || packaged.version !== manifest.version) throw new Error('Package is stale. Run npm run package first.');
+	const checksums = new Map((await readFile(`dist/${manifest.version}/SHA256SUMS.txt`, 'utf8')).trim().split('\n')
+		.map((line) => { const [hash, name] = line.split('  '); return [name, hash]; }));
+	for (const [name, bytes] of assets) {
+		if (createHash('sha256').update(bytes).digest('hex') !== checksums.get(name)) throw new Error(`Package integrity check failed for ${name}. Run npm run package first.`);
+		if (!bytes.equals(await readFile(name))) throw new Error(`Package is stale: ${name} differs from the current build. Run npm run package first.`);
+	}
 }
 const root = await mkdtemp(join(tmpdir(), 'research-inbox-qa-'));
 await mkdir(join(root, '.obsidian'));

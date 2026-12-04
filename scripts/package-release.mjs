@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
+const args = process.argv.slice(2);
+if (args.some((arg) => arg !== '--community')) throw new Error('Unknown packaging option. Use --community for submission validation.');
 const manifest = JSON.parse(await readFile('manifest.json', 'utf8'));
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const versions = JSON.parse(await readFile('versions.json', 'utf8'));
@@ -13,7 +15,7 @@ if (manifest.version !== pkg.version || versions[manifest.version] !== manifest.
 if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== manifest.version) throw new Error('Release tag must exactly match manifest.version, without a v prefix.');
 for (const key of ['name', 'description', 'author']) if (typeof manifest[key] !== 'string' || !manifest[key].trim()) throw new Error(`Missing manifest ${key}.`);
 if (typeof manifest.isDesktopOnly !== 'boolean') throw new Error('Missing isDesktopOnly.');
-if (process.argv.includes('--community') && (!/^[a-z-]+$/.test(manifest.id) || manifest.id.includes('obsidian') || manifest.id.endsWith('plugin'))) {
+if (args.includes('--community') && (!/^[a-z-]+$/.test(manifest.id) || manifest.id.includes('obsidian') || manifest.id.endsWith('plugin'))) {
 	throw new Error('Community submission blocked: choose a compliant plugin ID and migrate the development installation. See docs/RELEASE.md.');
 }
 const output = `dist/${manifest.version}`;

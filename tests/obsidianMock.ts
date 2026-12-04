@@ -1,4 +1,4 @@
-// Minimal host boundary for storage tests. No test writes touch the real vault.
+// Minimal host boundary for storage and navigation tests. No test touches the real vault or UI.
 export class Component {
 	private cleanup: Array<() => void> = [];
 	onload(): void {}
@@ -16,6 +16,28 @@ export class TFile {
 	get extension(): string { return this.path.split('.').pop() ?? ''; }
 }
 export class TFolder { constructor(public path: string) {} }
+
+// Views are constructed for their state/navigation contracts only; DOM rendering is not mocked.
+export class ItemView extends Component {
+	app: unknown;
+	constructor(leaf: { app: unknown }) { super(); this.app = leaf.app; }
+	getState(): Record<string, unknown> { return {}; }
+	setState(): Promise<void> { return Promise.resolve(); }
+}
+export const notices: string[] = [];
+export class Notice { constructor(message: string) { notices.push(message); } }
+let apiVersion = '1.7.2';
+export function setApiVersion(version: string): void { apiVersion = version; }
+export function requireApiVersion(version: string): boolean {
+	const current = apiVersion.split('.').map(Number);
+	const requested = version.split('.').map(Number);
+	for (let index = 0; index < 3; index++) {
+		const difference = (current[index] ?? 0) - (requested[index] ?? 0);
+		if (difference) return difference > 0;
+	}
+	return true;
+}
+export function setIcon(): never { throw new Error('DOM rendering is outside this test boundary.'); }
 
 export function parseLinktext(text: string): { path: string; subpath: string } {
 	const offset = text.indexOf('#');
