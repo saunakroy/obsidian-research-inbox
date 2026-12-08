@@ -66,6 +66,9 @@
 .research-inbox-resource-details { margin-bottom: var(--size-4-3); }
 .research-inbox-feedback { border-inline-start: 1px solid var(--background-modifier-border); padding-inline-start: var(--size-4-3); }
 .research-inbox-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-2); margin-bottom: var(--size-4-4); }
+.research-inbox-bulk-actions[hidden] { display: none; }
+.research-inbox-bulk-actions { padding: var(--size-4-2); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
+.research-inbox-select-paper { margin: 0; }
 .research-inbox-resource > .research-inbox-actions { border-top: 1px solid var(--background-modifier-border); padding-top: var(--size-4-3); margin: var(--size-4-4) 0 0; }
 .research-inbox-actions button { margin: 0; font-size: var(--font-ui-small); }
 .research-inbox-actions .research-inbox-primary-action { color: var(--text-accent); background: var(--background-modifier-active-hover); box-shadow: none; }

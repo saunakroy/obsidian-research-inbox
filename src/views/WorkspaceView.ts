@@ -23,7 +23,7 @@ export class WorkspaceView extends ItemView {
 	private selectedProject = '';
 
 	constructor(leaf: WorkspaceLeaf, private resources: ResourceService, private openCapture: () => void, private openReview: (resource: Resource) => void,
-		private projects: ProjectService, private editProject: (project?: Project) => void, private assignProjects: (resource: Resource) => void, private ranking: RankingService, private openProject: (id: string) => void) {
+		private projects: ProjectService, private editProject: (project?: Project) => void, private assignProjects: (papers: Resource[], additive?: boolean) => void, private ranking: RankingService, private openProject: (id: string) => void) {
 		super(leaf);
 	}
 

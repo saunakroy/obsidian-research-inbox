@@ -84,7 +84,7 @@ export class ResourceService extends Component {
 		return this.enqueue(() => this.updateWorkflow(resource, 'read', snapshot));
 	}
 
-	assignProjects(resource: Resource, projectIds: string[], projects: ProjectService): Promise<Resource> {
+	assignProjects(resource: Resource, projectIds: string[], projects: ProjectService, additive = false): Promise<Resource> {
 		const ids = [...new Set(projectIds)];
 		return this.enqueue(() => this.updateResource(resource, (data) => {
 			if (!projects.ready) throw new Error('Projects are still loading. Try again shortly.');
@@ -93,7 +93,7 @@ export class ResourceService extends Component {
 				if (!project || this.app.vault.getAbstractFileByPath(project.file.path) !== project.file) throw new Error('A selected project is unavailable or has a duplicate identifier. Reopen the assignment form.');
 				return project;
 			});
-			applyProjectAssignments(this.app, data, resource, selected, projects.list());
+			applyProjectAssignments(this.app, data, resource, selected, projects.list(), additive);
 		}));
 	}
 

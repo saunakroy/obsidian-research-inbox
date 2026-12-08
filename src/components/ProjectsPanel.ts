@@ -11,7 +11,7 @@ import { decorateButton, renderEmptyState } from './presentation';
 
 interface ProjectActions {
 	edit: (project?: Project) => void;
-	assign: (resource: Resource) => void;
+	assign: (papers: Resource[], additive?: boolean) => void;
 	review: (resource: Resource) => void;
 	select: (id: string) => void;
 }

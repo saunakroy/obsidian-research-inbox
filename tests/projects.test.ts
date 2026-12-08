@@ -7,6 +7,7 @@ import { ResourceService } from '../src/services/ResourceService';
 import { parseArxivInput } from '../src/utils/arxiv';
 import { DEFAULT_RESOURCE_FOLDER, resourceFromFrontmatter } from '../src/utils/resourceNote';
 import { DEFAULT_PROJECT_FOLDER, projectFromFrontmatter, resolveNoteLink } from '../src/utils/projects';
+import { updatePapers } from '../src/utils/resourceBatch';
 import { parseListState, selectResources } from '../src/utils/resourceLists';
 import { makeVault, TFile } from './obsidianMock';
 
@@ -131,6 +132,36 @@ void test('assignments recognize legacy links while retaining unresolved referen
 	const removed = await resources.assignProjects(legacy, [], projects);
 	assert.deepEqual(removed.projectIds, ['project:missing']);
 	assert.deepEqual(removed.projects, ['[[Missing project]]']);
+	close();
+});
+
+void test('adding projects in bulk preserves each paper’s assignments and continues after a failed write', async () => {
+	const { projects, resources, resource, project, contents, close } = await setup();
+	const second = (await resources.create({ reference: parseArxivInput('1810.04805'),
+		paper: { title: 'BERT', authors: [], abstract: '', published: '' }, metadataStatus: 'partial' }, '')).resource;
+	const third = (await resources.create({ reference: parseArxivInput('2305.18290'),
+		paper: { title: 'DPO', authors: [], abstract: '', published: '' }, metadataStatus: 'partial' }, '')).resource;
+	const batchProject = await projects.save({ ...draft, title: 'Shared project' });
+	const assigned = await resources.assignProjects(resource, [project.id], projects);
+	const addedLink = '[[Missing project]]';
+	const current = replaceProperties(contents.get(assigned.file.path) ?? '', { projects: [...(assigned.projects ?? []), addedLink] });
+	contents.set(assigned.file.path, current);
+	const malformed = replaceProperties(contents.get(second.file.path) ?? '', { projects: 'invalid' });
+	contents.set(second.file.path, malformed);
+
+	const result = await updatePapers([assigned, second, third], (paper) => resources.assignProjects(paper, [batchProject.id], projects, true));
+	assert.deepEqual(result.failed, [second]);
+	assert.match(result.firstError ?? '', /lists of text/);
+	assert.deepEqual(result.updated.map((paper) => paper.projectIds), [[project.id, batchProject.id], [batchProject.id]]);
+	assert.ok(result.updated[0]?.projects?.includes(addedLink));
+	assert.equal(contents.get(second.file.path), malformed);
+	assert.equal(body(contents.get(assigned.file.path) ?? ''), body(current));
+
+	const updated = result.updated[0];
+	assert.ok(updated);
+	const repeated = await resources.assignProjects(updated, [batchProject.id], projects, true);
+	assert.deepEqual(repeated.projectIds, updated.projectIds);
+	assert.deepEqual(repeated.projects, updated.projects);
 	close();
 });
 

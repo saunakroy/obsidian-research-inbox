@@ -14,6 +14,10 @@ export function isResourceStatus(value: string): value is ResourceStatus {
 	return Object.prototype.hasOwnProperty.call(TRANSITIONS, value);
 }
 
+export function canTransition(status: string, target: ResourceStatus): boolean {
+	return isResourceStatus(status) && TRANSITIONS[status].includes(target);
+}
+
 export function isUsefulness(value: string): value is ReviewInput['usefulness'] {
 	return Object.prototype.hasOwnProperty.call(USEFULNESS, value);
 }
@@ -45,7 +49,7 @@ export function applyWorkflowChange(
 	if (!isResourceStatus(status)) throw new Error('This note has an unknown reading status. Fix its status property before trying again.');
 	if (!review && status === target) return; // Repeated clicks are harmless.
 	if (status !== expected.status) throw new Error('The reading status changed elsewhere. Refresh the list and try again.');
-	if (!(review && status === 'read' && target === 'read') && !TRANSITIONS[status].includes(target)) {
+	if (!(review && status === 'read' && target === 'read') && !canTransition(status, target)) {
 		throw new Error('This reading status change is not available. Refresh the list and try again.');
 	}
 	if (review) {

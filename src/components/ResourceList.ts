@@ -8,6 +8,7 @@ import type { ProjectService } from '../services/ProjectService';
 import type { RankingService } from '../services/RankingService';
 import { renderRecommendation } from './recommendation';
 import { isRecommendationCandidate } from '../utils/relevance';
+import { PaperSelection } from './PaperSelection';
 import { LibraryControls } from './LibraryControls';
 import { decorateButton, renderEmptyState } from './presentation';
 
@@ -18,7 +19,7 @@ interface ListOptions {
 	state?: ListState;
 	onStateChange?: (state: ListState) => void;
 	onReview?: (resource: Resource) => void;
-	onAssign?: (resource: Resource) => void;
+	onAssign?: (papers: Resource[], additive?: boolean) => void;
 	projects?: ProjectService;
 	projectId?: string;
 	ranking?: RankingService;
@@ -32,6 +33,7 @@ export class ResourceList extends Component {
 	private listEl!: HTMLElement;
 	private countEl!: HTMLElement;
 	private rankingStatus?: HTMLElement;
+	private selection?: PaperSelection;
 	private state: ListState;
 	private busy = new Set<string>();
 	private closed = false;
@@ -43,7 +45,12 @@ export class ResourceList extends Component {
 	}
 
 	onload(): void {
-		if (!this.options.compact) this.renderControls();
+		if (!this.options.compact) {
+			this.renderControls();
+			const toolbar = this.container.createDiv({ cls: 'research-inbox-actions research-inbox-bulk-actions' });
+			const assign = this.options.onAssign;
+			this.selection = this.addChild(new PaperSelection(toolbar, this.resources, () => this.countEl.focus(), assign ? (papers) => assign(papers, true) : undefined));
+		}
 		this.container.toggleClass('research-inbox-compact', !!this.options.compact);
 		this.countEl = this.container.createEl('p', { cls: 'research-inbox-muted research-inbox-result-count', attr: { role: 'status', tabindex: '-1' } });
 		this.listEl = this.container.createDiv();
@@ -60,7 +67,7 @@ export class ResourceList extends Component {
 		if (this.options.mode === 'library') this.addChild(new LibraryControls(toolbar, this.resources, this.options.projects,
 			() => this.state, (fields) => {
 				this.state = parseListState({ ...this.state, ...fields }, 'library');
-				this.options.onStateChange?.({ ...this.state }); this.visibleCount = 50; this.renderRows();
+				this.options.onStateChange?.({ ...this.state }); this.selection?.clear(); this.visibleCount = 50; this.renderRows();
 			}, this.options.projectId));
 		const controls = toolbar.createDiv({ cls: 'research-inbox-list-controls' });
 		const filterLabel = controls.createEl('label', { text: 'Show' });
@@ -75,6 +82,7 @@ export class ResourceList extends Component {
 		sort.value = this.state.sort;
 		const change = (): void => {
 			this.state = parseListState({ ...this.state, filter: filter.value, sort: sort.value }, this.options.mode);
+			this.selection?.clear();
 			this.visibleCount = 50;
 			this.options.onStateChange?.({ ...this.state });
 			this.renderRows();
@@ -104,17 +112,23 @@ export class ResourceList extends Component {
 			(resource) => ranking?.get(resource, projectId)?.weight ?? 0);
 		const name = this.options.mode === 'library' ? 'found' : this.state.filter === 'archived' ? 'archived' : this.state.filter === 'read' ? 'completed' : this.options.mode === 'queue' ? 'in reading queue' : 'in inbox';
 		this.countEl.setText(this.resources.ready ? `${resources.length} ${resources.length === 1 ? 'resource' : 'resources'} ${name}` : 'Loading resources…');
+		const visible = resources.slice(0, this.options.limit ?? this.visibleCount);
+		this.selection?.setVisible(this.resources.ready ? visible : []);
 		if (!this.resources.ready) return;
 		if (!resources.length) renderEmptyState(this.listEl, this.options.mode === 'library' ? 'search' : this.options.mode === 'queue' ? 'book-open' : 'inbox',
 			this.options.mode === 'library' ? 'No matching resources' : this.state.filter === 'inbox' ? 'Your inbox is clear' : this.state.filter === 'active' ? 'Make room for your next read' : 'Nothing here yet',
 			this.options.mode === 'library' ? 'Try another search or adjust your filters.' : this.state.filter === 'inbox' ? 'Add an arXiv paper when something catches your interest.'
 				: this.state.filter === 'active' ? 'Queue a paper from the inbox to get started.' : 'Resources with this status will appear here.');
 		const list = this.listEl.createEl('ul', { cls: 'research-inbox-resources' });
-		const focusTargets = new Map<string, HTMLButtonElement>();
+		const focusTargets = new Map<string, HTMLElement>();
 		const projects = this.options.projects?.list() ?? [];
-		for (const resource of resources.slice(0, this.options.limit ?? this.visibleCount)) {
+		for (const resource of visible) {
 			const item = list.createEl('li', { cls: 'research-inbox-card research-inbox-resource' });
 			const meta = item.createDiv({ cls: 'research-inbox-resource-meta' });
+			if (this.selection) {
+				const focus = JSON.stringify([resource.file.path, 'select']);
+				focusTargets.set(focus, this.selection.addCheckbox(meta, this.rows, resource, focus));
+			}
 			meta.createSpan({ text: STATUS_LABELS[resource.status] ?? resource.status, cls: 'research-inbox-status', attr: { 'data-status': resource.status } });
 			meta.createSpan({ text: resource.type ?? 'paper', cls: 'research-inbox-resource-type' });
 			if (!this.options.compact) meta.createSpan({ text: resource.arxivId });
@@ -171,7 +185,7 @@ export class ResourceList extends Component {
 			}
 			if (resource.status === 'queued' || resource.status === 'reading') transition('Defer', 'inbox');
 			if (resource.status === 'read') transition('Read again', 'queued');
-			if (this.options.onAssign) button(actions, 'Assign projects', 'projects', () => this.options.onAssign?.(resource));
+			if (this.options.onAssign) button(actions, 'Assign projects', 'projects', () => this.options.onAssign?.([resource]));
 			if (resource.status === 'archived') transition('Restore to inbox', 'inbox');
 			else if (['inbox', 'queued', 'reading', 'read'].includes(resource.status)) transition('Archive', 'archived');
 		}

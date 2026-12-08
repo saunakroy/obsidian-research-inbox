@@ -44,9 +44,9 @@ export default class ResearchInboxPlugin extends Plugin {
 			projectModal = new ProjectModal(this.app, projects, (saved) => navigation.openProject(saved.id), () => { projectModal = undefined; }, project);
 			projectModal.open();
 		};
-		const assignProjects = (resource: Resource): void => {
+		const assignProjects = (papers: Resource[], additive = false): void => {
 			if (assignmentModal) return;
-			assignmentModal = new AssignProjectsModal(this.app, resource, projects, resources, () => { assignmentModal = undefined; });
+			assignmentModal = new AssignProjectsModal(this.app, papers, projects, resources, () => { assignmentModal = undefined; }, additive);
 			assignmentModal.open();
 		};
 		const openReview = (resource: Resource): void => {

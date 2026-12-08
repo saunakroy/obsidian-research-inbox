@@ -82,6 +82,12 @@ Open **Library** to browse your whole collection, including completed and archiv
 
 ![Library tab showing resource search, project, type and status filters, sorting, and saved papers](docs/images/library_tab.png)
 
+## Work with multiple papers
+
+In Inbox, Reading queue, Library, or a project’s resource list, check the papers you want to update. **Select shown** selects the papers currently displayed. Changing filters or sort clears the selection.
+
+Use the bulk controls to queue, archive, or return papers to the Inbox when the action applies to every selected paper. **Add selected to projects** adds the chosen projects to each paper and keeps existing assignments. Open **Mark read** on a paper to record its individual review.
+
 ## Find what matters next
 
 Choose **Sort → Relevance** to prioritize papers using your active projects, research questions, explicit assignments, and usefulness feedback on similar papers. Expand **Why this may be relevant** to see the evidence behind a suggestion.
